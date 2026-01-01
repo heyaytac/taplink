@@ -1,31 +1,38 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import { Redis } from '@upstash/redis';
 import { Transaction } from '@/types/finance';
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const DATA_FILE = path.join(DATA_DIR, 'transactions.json');
+const TRANSACTIONS_KEY = 'finance_transactions';
 
-async function ensureDataDir() {
-  try {
-    await fs.access(DATA_DIR);
-  } catch {
-    await fs.mkdir(DATA_DIR, { recursive: true });
+function getRedis() {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (!url || !token) {
+    throw new Error('Upstash Redis credentials not configured');
   }
+
+  return new Redis({ url, token });
 }
 
 export async function getTransactionsFromFile(): Promise<Transaction[]> {
   try {
-    await ensureDataDir();
-    const data = await fs.readFile(DATA_FILE, 'utf-8');
-    return JSON.parse(data);
-  } catch {
+    const redis = getRedis();
+    const data = await redis.get<Transaction[]>(TRANSACTIONS_KEY);
+    return data || [];
+  } catch (error) {
+    console.error('Failed to get transactions from Redis:', error);
     return [];
   }
 }
 
 export async function saveTransactionsToFile(transactions: Transaction[]): Promise<void> {
-  await ensureDataDir();
-  await fs.writeFile(DATA_FILE, JSON.stringify(transactions, null, 2));
+  try {
+    const redis = getRedis();
+    await redis.set(TRANSACTIONS_KEY, transactions);
+  } catch (error) {
+    console.error('Failed to save transactions to Redis:', error);
+    throw error;
+  }
 }
 
 export async function addTransactionToFile(transaction: Transaction): Promise<Transaction[]> {
