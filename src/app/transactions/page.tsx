@@ -9,7 +9,14 @@ import { Button } from '@/components/ui/Button';
 import { Transaction } from '@/types/finance';
 
 export default function TransactionsPage() {
-  const { transactions, addTransaction, updateTransaction, deleteTransaction } = useFinance();
+  const {
+    transactions,
+    customCategories,
+    addTransaction,
+    updateTransaction,
+    deleteTransaction,
+    addCustomCategory,
+  } = useFinance();
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
@@ -64,6 +71,8 @@ export default function TransactionsPage() {
             onSubmit={handleSubmit}
             initialData={editingTransaction || undefined}
             onCancel={handleCancel}
+            customCategories={customCategories}
+            onAddCustomCategory={addCustomCategory}
           />
         </div>
       )}
@@ -71,6 +80,7 @@ export default function TransactionsPage() {
       {/* Transaction List */}
       <TransactionList
         transactions={transactions}
+        customCategories={customCategories}
         onEdit={handleEdit}
         onDelete={deleteTransaction}
       />

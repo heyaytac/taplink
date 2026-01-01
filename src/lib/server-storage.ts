@@ -1,7 +1,8 @@
 import { Redis } from '@upstash/redis';
-import { Transaction } from '@/types/finance';
+import { Transaction, CustomCategory } from '@/types/finance';
 
 const TRANSACTIONS_KEY = 'finance_transactions';
+const CATEGORIES_KEY = 'finance_custom_categories';
 
 function getRedis() {
   const url = process.env.UPSTASH_REDIS_REST_URL;
@@ -14,6 +15,7 @@ function getRedis() {
   return new Redis({ url, token });
 }
 
+// Transaction functions
 export async function getTransactionsFromFile(): Promise<Transaction[]> {
   try {
     const redis = getRedis();
@@ -63,5 +65,41 @@ export async function deleteTransactionFromFile(id: string): Promise<Transaction
   const transactions = await getTransactionsFromFile();
   const filtered = transactions.filter(t => t.id !== id);
   await saveTransactionsToFile(filtered);
+  return filtered;
+}
+
+// Custom category functions
+export async function getCustomCategories(): Promise<CustomCategory[]> {
+  try {
+    const redis = getRedis();
+    const data = await redis.get<CustomCategory[]>(CATEGORIES_KEY);
+    return data || [];
+  } catch (error) {
+    console.error('Failed to get categories from Redis:', error);
+    return [];
+  }
+}
+
+export async function saveCustomCategories(categories: CustomCategory[]): Promise<void> {
+  try {
+    const redis = getRedis();
+    await redis.set(CATEGORIES_KEY, categories);
+  } catch (error) {
+    console.error('Failed to save categories to Redis:', error);
+    throw error;
+  }
+}
+
+export async function addCustomCategory(category: CustomCategory): Promise<CustomCategory[]> {
+  const categories = await getCustomCategories();
+  categories.push(category);
+  await saveCustomCategories(categories);
+  return categories;
+}
+
+export async function deleteCustomCategory(id: string): Promise<CustomCategory[]> {
+  const categories = await getCustomCategories();
+  const filtered = categories.filter(c => c.id !== id);
+  await saveCustomCategories(filtered);
   return filtered;
 }

@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { Transaction, ExtractedTransaction, AIAnalysis, Category, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/types/finance';
+import { Transaction, ExtractedTransaction, AIAnalysis, Category, DefaultCategory, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/types/finance';
 
 const getGenAI = () => {
   const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
@@ -66,8 +66,8 @@ If no transactions can be extracted, return an empty array: []`;
 }
 
 function validateCategory(category: string, type: 'income' | 'expense'): Category {
-  const validCategories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-  if (validCategories.includes(category as Category)) {
+  const validCategories: readonly DefaultCategory[] = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  if (validCategories.includes(category as DefaultCategory)) {
     return category as Category;
   }
   return type === 'income' ? 'other_income' : 'other_expense';

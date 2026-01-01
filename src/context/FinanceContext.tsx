@@ -1,17 +1,20 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Transaction, FinancialSummary } from '@/types/finance';
+import { Transaction, FinancialSummary, CustomCategory } from '@/types/finance';
 import { calculateSummary } from '@/lib/utils';
 
 interface FinanceContextType {
   transactions: Transaction[];
   summary: FinancialSummary;
+  customCategories: CustomCategory[];
   isLoading: boolean;
   addTransaction: (transaction: Transaction) => Promise<void>;
   updateTransaction: (id: string, updates: Partial<Transaction>) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
   addMultipleTransactions: (transactions: Transaction[]) => Promise<void>;
+  addCustomCategory: (category: CustomCategory) => Promise<void>;
+  deleteCustomCategory: (id: string) => Promise<void>;
   refreshData: () => Promise<void>;
 }
 
@@ -28,20 +31,30 @@ const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
 
 export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
   const [summary, setSummary] = useState<FinancialSummary>(defaultSummary);
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshData = useCallback(async () => {
     try {
-      const response = await fetch('/api/transactions');
-      if (response.ok) {
-        const data = await response.json();
+      const [txResponse, catResponse] = await Promise.all([
+        fetch('/api/transactions'),
+        fetch('/api/categories'),
+      ]);
+
+      if (txResponse.ok) {
+        const data = await txResponse.json();
         const txs = data.transactions || [];
         setTransactions(txs);
         setSummary(calculateSummary(txs));
       }
+
+      if (catResponse.ok) {
+        const data = await catResponse.json();
+        setCustomCategories(data.categories || []);
+      }
     } catch (error) {
-      console.error('Failed to fetch transactions:', error);
+      console.error('Failed to fetch data:', error);
     }
   }, []);
 
@@ -119,16 +132,51 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const addCustomCategory = useCallback(async (category: CustomCategory) => {
+    try {
+      const response = await fetch('/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCustomCategories(data.categories);
+      }
+    } catch (error) {
+      console.error('Failed to add category:', error);
+    }
+  }, []);
+
+  const deleteCustomCategory = useCallback(async (id: string) => {
+    try {
+      const response = await fetch(`/api/categories/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCustomCategories(data.categories);
+      }
+    } catch (error) {
+      console.error('Failed to delete category:', error);
+    }
+  }, []);
+
   return (
     <FinanceContext.Provider
       value={{
         transactions,
         summary,
+        customCategories,
         isLoading,
         addTransaction,
         updateTransaction,
         deleteTransaction,
         addMultipleTransactions,
+        addCustomCategory,
+        deleteCustomCategory,
         refreshData,
       }}
     >

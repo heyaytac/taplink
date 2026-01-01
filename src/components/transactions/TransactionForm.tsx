@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -9,6 +10,7 @@ import {
   Transaction,
   TransactionType,
   Category,
+  CustomCategory,
   INCOME_CATEGORIES,
   EXPENSE_CATEGORIES,
   CATEGORY_LABELS,
@@ -19,24 +21,56 @@ interface TransactionFormProps {
   onSubmit: (transaction: Transaction) => void;
   initialData?: Partial<Transaction>;
   onCancel?: () => void;
+  customCategories?: CustomCategory[];
+  onAddCustomCategory?: (category: CustomCategory) => void;
 }
 
-export function TransactionForm({ onSubmit, initialData, onCancel }: TransactionFormProps) {
+export function TransactionForm({
+  onSubmit,
+  initialData,
+  onCancel,
+  customCategories = [],
+  onAddCustomCategory
+}: TransactionFormProps) {
   const [type, setType] = useState<TransactionType>(initialData?.type || 'expense');
   const [amount, setAmount] = useState(initialData?.amount?.toString() || '');
   const [category, setCategory] = useState<Category>(
     initialData?.category || (type === 'income' ? 'salary' : 'food')
   );
   const [description, setDescription] = useState(initialData?.description || '');
+  const [recipient, setRecipient] = useState(initialData?.recipient || '');
   const [date, setDate] = useState(initialData?.date || format(new Date(), 'yyyy-MM-dd'));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
-  const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const defaultCategories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const typeCustomCategories = customCategories.filter(c => c.type === type);
+
+  const allCategories = [
+    ...defaultCategories.map(cat => ({ value: cat, label: CATEGORY_LABELS[cat] || cat })),
+    ...typeCustomCategories.map(cat => ({ value: cat.id, label: cat.name })),
+  ];
 
   const handleTypeChange = (newType: TransactionType) => {
     setType(newType);
-    // Reset category when type changes
     setCategory(newType === 'income' ? 'salary' : 'food');
+  };
+
+  const handleAddCategory = () => {
+    if (!newCategoryName.trim()) return;
+
+    const newCategory: CustomCategory = {
+      id: `custom_${generateId()}`,
+      name: newCategoryName.trim(),
+      type,
+      color: type === 'income' ? '#10b981' : '#ef4444',
+    };
+
+    onAddCustomCategory?.(newCategory);
+    setCategory(newCategory.id);
+    setNewCategoryName('');
+    setShowAddCategory(false);
   };
 
   const validate = () => {
@@ -69,6 +103,7 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
       amount: parseFloat(amount),
       category,
       description: description.trim(),
+      recipient: recipient.trim() || undefined,
       date,
       createdAt: initialData?.createdAt || new Date().toISOString(),
       source: initialData?.source || 'manual',
@@ -80,6 +115,7 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
     if (!initialData) {
       setAmount('');
       setDescription('');
+      setRecipient('');
       setDate(format(new Date(), 'yyyy-MM-dd'));
     }
   };
@@ -130,17 +166,54 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
               onChange={e => setAmount(e.target.value)}
               error={errors.amount}
             />
-            <Select
-              id="category"
-              label="Category"
-              value={category}
-              onChange={e => setCategory(e.target.value as Category)}
-              options={categories.map(cat => ({
-                value: cat,
-                label: CATEGORY_LABELS[cat],
-              }))}
-            />
+            <div>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Select
+                    id="category"
+                    label="Category"
+                    value={category}
+                    onChange={e => setCategory(e.target.value as Category)}
+                    options={allCategories}
+                  />
+                </div>
+                {onAddCustomCategory && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddCategory(!showAddCategory)}
+                    className="p-2 mb-[2px] text-gray-500 hover:text-indigo-600 hover:bg-gray-100 rounded-lg transition-colors"
+                    title="Add custom category"
+                  >
+                    {showAddCategory ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                  </button>
+                )}
+              </div>
+              {showAddCategory && (
+                <div className="flex gap-2 mt-2">
+                  <input
+                    type="text"
+                    placeholder="New category name..."
+                    value={newCategoryName}
+                    onChange={e => setNewCategoryName(e.target.value)}
+                    className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <Button type="button" size="sm" onClick={handleAddCategory}>
+                    Add
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
+
+          {/* Recipient */}
+          <Input
+            id="recipient"
+            label={type === 'income' ? 'From (Source)' : 'To (Recipient)'}
+            type="text"
+            placeholder={type === 'income' ? 'e.g., Company Name, Client' : 'e.g., Amazon, Restaurant Name'}
+            value={recipient}
+            onChange={e => setRecipient(e.target.value)}
+          />
 
           {/* Description */}
           <Textarea
