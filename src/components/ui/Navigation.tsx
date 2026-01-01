@@ -25,7 +25,7 @@ export function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 z-50">
+    <nav className="hidden md:block fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 z-50">
       <div className="flex flex-col h-full">
         {/* Logo */}
         <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
@@ -75,12 +75,25 @@ export function Navigation() {
   );
 }
 
+export function MobileHeader() {
+  return (
+    <header className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-50 px-4 py-3">
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <Wallet className="w-4 h-4 text-white" />
+        </div>
+        <h1 className="text-lg font-bold text-gray-900">FinanceAI</h1>
+      </div>
+    </header>
+  );
+}
+
 export function MobileNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 md:hidden">
-      <div className="flex justify-around items-center py-2">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 md:hidden safe-area-bottom">
+      <div className="flex justify-around items-center py-2 px-1">
         {navItems.map(item => {
           const isActive = pathname === item.href;
           return (
@@ -88,12 +101,12 @@ export function MobileNavigation() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all duration-200',
+                'flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg transition-all duration-200 min-w-[56px]',
                 isActive ? 'text-indigo-600' : 'text-gray-500'
               )}
             >
               <item.icon className="w-5 h-5" />
-              <span className="text-xs font-medium">{item.label}</span>
+              <span className="text-[10px] font-medium truncate">{item.label}</span>
             </Link>
           );
         })}

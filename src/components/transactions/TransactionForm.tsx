@@ -86,17 +86,17 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{initialData ? 'Edit Transaction' : 'Add Transaction'}</CardTitle>
+      <CardHeader className="pb-3 md:pb-4">
+        <CardTitle className="text-base md:text-lg">{initialData ? 'Edit Transaction' : 'Add Transaction'}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
           {/* Type Toggle */}
-          <div className="flex gap-2 p-1 bg-gray-100 rounded-lg">
+          <div className="flex gap-1 p-1 bg-gray-100 rounded-lg">
             <button
               type="button"
               onClick={() => handleTypeChange('expense')}
-              className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 py-2 px-3 md:px-4 rounded-md text-xs md:text-sm font-medium transition-all duration-200 ${
                 type === 'expense'
                   ? 'bg-white text-red-600 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
@@ -107,7 +107,7 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
             <button
               type="button"
               onClick={() => handleTypeChange('income')}
-              className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 py-2 px-3 md:px-4 rounded-md text-xs md:text-sm font-medium transition-all duration-200 ${
                 type === 'income'
                   ? 'bg-white text-emerald-600 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
@@ -117,30 +117,30 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
             </button>
           </div>
 
-          {/* Amount */}
-          <Input
-            id="amount"
-            label="Amount"
-            type="number"
-            step="0.01"
-            min="0"
-            placeholder="0.00"
-            value={amount}
-            onChange={e => setAmount(e.target.value)}
-            error={errors.amount}
-          />
-
-          {/* Category */}
-          <Select
-            id="category"
-            label="Category"
-            value={category}
-            onChange={e => setCategory(e.target.value as Category)}
-            options={categories.map(cat => ({
-              value: cat,
-              label: CATEGORY_LABELS[cat],
-            }))}
-          />
+          {/* Amount and Category in row on tablet+ */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+            <Input
+              id="amount"
+              label="Amount"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              value={amount}
+              onChange={e => setAmount(e.target.value)}
+              error={errors.amount}
+            />
+            <Select
+              id="category"
+              label="Category"
+              value={category}
+              onChange={e => setCategory(e.target.value as Category)}
+              options={categories.map(cat => ({
+                value: cat,
+                label: CATEGORY_LABELS[cat],
+              }))}
+            />
+          </div>
 
           {/* Description */}
           <Textarea
@@ -164,14 +164,14 @@ export function TransactionForm({ onSubmit, initialData, onCancel }: Transaction
           />
 
           {/* Actions */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-2 md:gap-3 pt-2">
             {onCancel && (
-              <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+              <Button type="button" variant="outline" onClick={onCancel} className="flex-1" size="sm">
                 Cancel
               </Button>
             )}
-            <Button type="submit" className="flex-1">
-              {initialData ? 'Update' : 'Add'} Transaction
+            <Button type="submit" className="flex-1" size="sm">
+              {initialData ? 'Update' : 'Add'}
             </Button>
           </div>
         </form>

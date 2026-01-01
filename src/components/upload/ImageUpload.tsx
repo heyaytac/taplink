@@ -110,14 +110,13 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Upload Area */}
       <Card>
-        <CardHeader>
-          <CardTitle>Upload Receipt or Bank Statement</CardTitle>
-          <CardDescription>
-            Upload an image of a receipt, bank statement, or any financial document.
-            Our AI will automatically extract the transactions.
+        <CardHeader className="pb-3 md:pb-4">
+          <CardTitle className="text-base md:text-lg">Upload Receipt or Bank Statement</CardTitle>
+          <CardDescription className="text-xs md:text-sm">
+            Upload an image and our AI will extract the transactions.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -127,17 +126,18 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               className={cn(
-                'border-2 border-dashed rounded-xl p-12 text-center transition-all duration-200',
+                'border-2 border-dashed rounded-xl p-6 md:p-12 text-center transition-all duration-200',
                 isDragging
                   ? 'border-indigo-500 bg-indigo-50'
                   : 'border-gray-300 hover:border-gray-400'
               )}
             >
-              <Upload className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-              <p className="text-gray-600 mb-2">
-                Drag and drop an image here, or{' '}
+              <Upload className="w-10 h-10 md:w-12 md:h-12 mx-auto text-gray-400 mb-3 md:mb-4" />
+              <p className="text-sm md:text-base text-gray-600 mb-2">
+                <span className="hidden md:inline">Drag and drop an image here, or </span>
                 <label className="text-indigo-600 hover:text-indigo-700 cursor-pointer font-medium">
-                  browse
+                  <span className="md:hidden">Tap to select an image</span>
+                  <span className="hidden md:inline">browse</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -146,31 +146,31 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
                   />
                 </label>
               </p>
-              <p className="text-sm text-gray-400">Supports PNG, JPG, JPEG, WebP</p>
+              <p className="text-xs md:text-sm text-gray-400">PNG, JPG, JPEG, WebP</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3 md:space-y-4">
               <div className="relative">
                 <img
                   src={preview}
                   alt="Uploaded document"
-                  className="w-full max-h-96 object-contain rounded-lg border border-gray-200"
+                  className="w-full max-h-64 md:max-h-96 object-contain rounded-lg border border-gray-200"
                 />
                 <button
                   onClick={resetUpload}
-                  className="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition-colors"
+                  className="absolute top-2 right-2 p-1.5 md:p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition-colors"
                 >
                   <X className="w-4 h-4 text-gray-600" />
                 </button>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <FileImage className="w-4 h-4" />
-                  <span>{file?.name}</span>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs md:text-sm text-gray-600 min-w-0">
+                  <FileImage className="w-4 h-4 flex-shrink-0" />
+                  <span className="truncate">{file?.name}</span>
                 </div>
                 {!isProcessing && extractedTransactions.length === 0 && (
-                  <Button onClick={extractTransactions}>
+                  <Button onClick={extractTransactions} size="sm" className="w-full sm:w-auto">
                     Extract Transactions
                   </Button>
                 )}
@@ -179,16 +179,16 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
           )}
 
           {isProcessing && (
-            <div className="flex items-center justify-center gap-3 mt-6 py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-              <span className="text-gray-600">Analyzing image with AI...</span>
+            <div className="flex items-center justify-center gap-2 md:gap-3 mt-4 md:mt-6 py-6 md:py-8">
+              <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin text-indigo-600" />
+              <span className="text-sm md:text-base text-gray-600">Analyzing image...</span>
             </div>
           )}
 
           {error && (
-            <div className="flex items-center gap-2 mt-4 p-4 bg-red-50 text-red-600 rounded-lg">
-              <AlertCircle className="w-5 h-5" />
-              <span>{error}</span>
+            <div className="flex items-start gap-2 mt-4 p-3 md:p-4 bg-red-50 text-red-600 rounded-lg">
+              <AlertCircle className="w-4 h-4 md:w-5 md:h-5 flex-shrink-0 mt-0.5" />
+              <span className="text-xs md:text-sm">{error}</span>
             </div>
           )}
         </CardContent>
@@ -197,23 +197,23 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
       {/* Extracted Transactions */}
       {extractedTransactions.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle>Extracted Transactions</CardTitle>
-            <CardDescription>
-              Review the extracted transactions below. Click confirm to add them to your records.
+          <CardHeader className="pb-3 md:pb-4">
+            <CardTitle className="text-base md:text-lg">Extracted Transactions</CardTitle>
+            <CardDescription className="text-xs md:text-sm">
+              Review and confirm to add them to your records.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="space-y-2 md:space-y-3">
               {extractedTransactions.map((tx, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+                  className="flex items-start justify-between gap-3 p-3 md:p-4 bg-gray-50 rounded-lg"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-2 md:gap-3 min-w-0 flex-1">
                     <div
                       className={cn(
-                        'w-3 h-3 rounded-full',
+                        'w-2.5 h-2.5 md:w-3 md:h-3 rounded-full mt-1.5 flex-shrink-0',
                         tx.confidence > 0.8
                           ? 'bg-emerald-500'
                           : tx.confidence > 0.5
@@ -222,20 +222,20 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
                       )}
                       title={`Confidence: ${Math.round(tx.confidence * 100)}%`}
                     />
-                    <div>
-                      <p className="font-medium text-gray-900">{tx.description}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-gray-500">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">{tx.description}</p>
+                      <div className="flex items-center gap-1.5 md:gap-2 mt-0.5 flex-wrap">
+                        <span className="text-[10px] md:text-xs text-gray-500">
                           {CATEGORY_LABELS[tx.category]}
                         </span>
-                        <span className="text-xs text-gray-400">|</span>
-                        <span className="text-xs text-gray-500">{tx.date}</span>
+                        <span className="text-[10px] md:text-xs text-gray-400">|</span>
+                        <span className="text-[10px] md:text-xs text-gray-500">{tx.date}</span>
                       </div>
                     </div>
                   </div>
                   <p
                     className={cn(
-                      'font-semibold',
+                      'text-sm font-semibold flex-shrink-0',
                       tx.type === 'income' ? 'text-emerald-600' : 'text-red-600'
                     )}
                   >
@@ -246,13 +246,14 @@ export function ImageUpload({ onExtract }: ImageUploadProps) {
               ))}
             </div>
 
-            <div className="flex gap-3 mt-6">
-              <Button variant="outline" onClick={resetUpload} className="flex-1">
+            <div className="flex gap-2 md:gap-3 mt-4 md:mt-6">
+              <Button variant="outline" onClick={resetUpload} className="flex-1" size="sm">
                 Cancel
               </Button>
-              <Button onClick={handleConfirm} className="flex-1">
-                <Check className="w-4 h-4 mr-2" />
-                Confirm & Add Transactions
+              <Button onClick={handleConfirm} className="flex-1" size="sm">
+                <Check className="w-4 h-4 mr-1 md:mr-2" />
+                <span className="hidden sm:inline">Confirm & Add</span>
+                <span className="sm:hidden">Confirm</span>
               </Button>
             </div>
           </CardContent>

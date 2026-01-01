@@ -17,7 +17,7 @@ import {
 } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { FinancialSummary } from '@/types/finance';
-import { CATEGORY_COLORS, CATEGORY_LABELS, Category } from '@/types/finance';
+import { CATEGORY_COLORS, CATEGORY_LABELS } from '@/types/finance';
 import { formatCurrency } from '@/lib/utils';
 
 interface MonthlyChartProps {
@@ -25,15 +25,21 @@ interface MonthlyChartProps {
 }
 
 export function MonthlyTrendChart({ data }: MonthlyChartProps) {
+  // Format month for mobile (e.g., "Jan" instead of "Jan 2024")
+  const mobileData = data.map(item => ({
+    ...item,
+    shortMonth: item.month.split(' ')[0],
+  }));
+
   return (
-    <Card className="col-span-2">
+    <Card className="col-span-full lg:col-span-2">
       <CardHeader>
-        <CardTitle>Income vs Expenses Trend</CardTitle>
+        <CardTitle className="text-base md:text-lg">Income vs Expenses Trend</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-80">
+        <div className="h-64 md:h-80">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+            <AreaChart data={mobileData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
@@ -45,10 +51,15 @@ export function MonthlyTrendChart({ data }: MonthlyChartProps) {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fill: '#6b7280', fontSize: 12 }} />
+              <XAxis
+                dataKey="shortMonth"
+                tick={{ fill: '#6b7280', fontSize: 10 }}
+                tickMargin={8}
+              />
               <YAxis
-                tick={{ fill: '#6b7280', fontSize: 12 }}
-                tickFormatter={value => `$${value / 1000}k`}
+                tick={{ fill: '#6b7280', fontSize: 10 }}
+                tickFormatter={value => `$${(value / 1000).toFixed(0)}k`}
+                width={45}
               />
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value) || 0)}
@@ -57,6 +68,7 @@ export function MonthlyTrendChart({ data }: MonthlyChartProps) {
                   border: '1px solid #e5e7eb',
                   borderRadius: '8px',
                   boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                  fontSize: '12px',
                 }}
               />
               <Area
@@ -77,7 +89,10 @@ export function MonthlyTrendChart({ data }: MonthlyChartProps) {
                 fill="url(#colorExpenses)"
                 name="Expenses"
               />
-              <Legend />
+              <Legend
+                wrapperStyle={{ fontSize: '12px' }}
+                iconSize={8}
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -98,20 +113,20 @@ export function CategoryPieChart({ data }: CategoryChartProps) {
   }));
 
   return (
-    <Card>
+    <Card className="col-span-full lg:col-span-1">
       <CardHeader>
-        <CardTitle>Spending by Category</CardTitle>
+        <CardTitle className="text-base md:text-lg">Spending by Category</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-80">
+        <div className="h-64 md:h-80">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={chartData}
                 cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
+                cy="45%"
+                innerRadius={40}
+                outerRadius={70}
                 paddingAngle={2}
                 dataKey="value"
               >
@@ -126,13 +141,16 @@ export function CategoryPieChart({ data }: CategoryChartProps) {
                   border: '1px solid #e5e7eb',
                   borderRadius: '8px',
                   boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                  fontSize: '12px',
                 }}
               />
               <Legend
-                layout="vertical"
-                align="right"
-                verticalAlign="middle"
+                layout="horizontal"
+                align="center"
+                verticalAlign="bottom"
                 iconType="circle"
+                iconSize={8}
+                wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -148,24 +166,29 @@ interface BarChartProps {
 
 export function SavingsBarChart({ data }: BarChartProps) {
   const chartData = data.map(item => ({
-    month: item.month,
+    month: item.month.split(' ')[0],
     savings: item.income - item.expenses,
   }));
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Monthly Savings</CardTitle>
+        <CardTitle className="text-base md:text-lg">Monthly Savings</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-80">
+        <div className="h-64 md:h-80">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+            <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fill: '#6b7280', fontSize: 12 }} />
+              <XAxis
+                dataKey="month"
+                tick={{ fill: '#6b7280', fontSize: 10 }}
+                tickMargin={8}
+              />
               <YAxis
-                tick={{ fill: '#6b7280', fontSize: 12 }}
-                tickFormatter={value => `$${value / 1000}k`}
+                tick={{ fill: '#6b7280', fontSize: 10 }}
+                tickFormatter={value => `$${(value / 1000).toFixed(0)}k`}
+                width={45}
               />
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value) || 0)}
@@ -174,6 +197,7 @@ export function SavingsBarChart({ data }: BarChartProps) {
                   border: '1px solid #e5e7eb',
                   borderRadius: '8px',
                   boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                  fontSize: '12px',
                 }}
               />
               <Bar

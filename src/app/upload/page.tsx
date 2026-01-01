@@ -30,12 +30,12 @@ export default function UploadPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Upload Documents</h1>
-        <p className="text-gray-500 mt-1">
-          Upload receipts, bank statements, or financial documents to automatically extract transactions
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900">Upload Documents</h1>
+        <p className="text-sm md:text-base text-gray-500 mt-0.5 md:mt-1">
+          Upload receipts or statements to extract transactions
         </p>
       </div>
 
@@ -43,25 +43,25 @@ export default function UploadPage() {
       <ImageUpload onExtract={handleExtract} />
 
       {/* Instructions */}
-      <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
-        <h3 className="font-medium text-gray-900 mb-3">Supported Documents</h3>
-        <div className="grid md:grid-cols-3 gap-4">
+      <div className="bg-gray-50 rounded-xl p-4 md:p-6 border border-gray-100">
+        <h3 className="text-sm md:text-base font-medium text-gray-900 mb-3">Supported Documents</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
           <div>
-            <p className="font-medium text-gray-700 mb-1">Receipts</p>
-            <p className="text-sm text-gray-500">
-              Store receipts, restaurant bills, online order confirmations
+            <p className="text-sm font-medium text-gray-700 mb-0.5 md:mb-1">Receipts</p>
+            <p className="text-xs md:text-sm text-gray-500">
+              Store receipts, bills, order confirmations
             </p>
           </div>
           <div>
-            <p className="font-medium text-gray-700 mb-1">Bank Statements</p>
-            <p className="text-sm text-gray-500">
-              Monthly statements showing transactions and balances
+            <p className="text-sm font-medium text-gray-700 mb-0.5 md:mb-1">Bank Statements</p>
+            <p className="text-xs md:text-sm text-gray-500">
+              Monthly statements with transactions
             </p>
           </div>
           <div>
-            <p className="font-medium text-gray-700 mb-1">Screenshots</p>
-            <p className="text-sm text-gray-500">
-              Screenshots of payment apps, bank apps, or digital receipts
+            <p className="text-sm font-medium text-gray-700 mb-0.5 md:mb-1">Screenshots</p>
+            <p className="text-xs md:text-sm text-gray-500">
+              Payment apps, bank apps, digital receipts
             </p>
           </div>
         </div>

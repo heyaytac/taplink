@@ -34,17 +34,17 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Transactions</h1>
-          <p className="text-gray-500 mt-1">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Transactions</h1>
+          <p className="text-sm md:text-base text-gray-500 mt-0.5 md:mt-1">
             Manage your income and expenses
           </p>
         </div>
         {!showForm && (
-          <Button onClick={() => setShowForm(true)}>
+          <Button onClick={() => setShowForm(true)} size="sm" className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Add Transaction
           </Button>
@@ -56,9 +56,9 @@ export default function TransactionsPage() {
         <div className="relative">
           <button
             onClick={handleCancel}
-            className="absolute right-4 top-4 p-2 hover:bg-gray-100 rounded-lg z-10"
+            className="absolute right-3 top-3 md:right-4 md:top-4 p-1.5 md:p-2 hover:bg-gray-100 rounded-lg z-10"
           >
-            <X className="w-5 h-5 text-gray-500" />
+            <X className="w-4 h-4 md:w-5 md:h-5 text-gray-500" />
           </button>
           <TransactionForm
             onSubmit={handleSubmit}
