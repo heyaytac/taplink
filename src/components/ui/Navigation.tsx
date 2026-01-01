@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Settings,
   Wallet,
+  MessageCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -17,7 +18,8 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/transactions', label: 'Transactions', icon: Receipt },
   { href: '/upload', label: 'Upload', icon: Upload },
-  { href: '/analysis', label: 'AI Analysis', icon: Brain },
+  { href: '/chat', label: 'AI Chat', icon: MessageCircle },
+  { href: '/analysis', label: 'Analysis', icon: Brain },
   { href: '/forecasts', label: 'Forecasts', icon: TrendingUp },
 ];
 
