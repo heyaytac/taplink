@@ -203,26 +203,26 @@ function prepareTransactionsSummary(transactions: Transaction[]): string {
   });
 
   return `
-Total Income: $${totalIncome.toFixed(2)}
-Total Expenses: $${totalExpenses.toFixed(2)}
-Net Balance: $${(totalIncome - totalExpenses).toFixed(2)}
+Total Income: €${totalIncome.toFixed(2)}
+Total Expenses: €${totalExpenses.toFixed(2)}
+Net Balance: €${(totalIncome - totalExpenses).toFixed(2)}
 Number of Transactions: ${transactions.length}
 
 Spending by Category:
 ${Object.entries(categoryTotals)
-  .map(([cat, amount]) => `- ${cat}: $${amount.toFixed(2)}`)
+  .map(([cat, amount]) => `- ${cat}: €${amount.toFixed(2)}`)
   .join('\n')}
 
 Monthly Breakdown:
 ${Object.entries(monthlyData)
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([month, data]) => `- ${month}: Income $${data.income.toFixed(2)}, Expenses $${data.expenses.toFixed(2)}`)
+  .map(([month, data]) => `- ${month}: Income €${data.income.toFixed(2)}, Expenses €${data.expenses.toFixed(2)}`)
   .join('\n')}
 
 Recent Transactions (last 20):
 ${transactions
   .slice(0, 20)
-  .map(t => `- ${t.date}: ${t.type === 'income' ? '+' : '-'}$${t.amount.toFixed(2)} (${t.category}) - ${t.description}`)
+  .map(t => `- ${t.date}: ${t.type === 'income' ? '+' : '-'}€${t.amount.toFixed(2)} (${t.category}) - ${t.description}`)
   .join('\n')}
 `;
 }

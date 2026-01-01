@@ -69,9 +69,9 @@ export function calculateSummary(transactions: Transaction[]): FinancialSummary 
 }
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('de-DE', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'EUR',
     minimumFractionDigits: 2,
   }).format(amount);
 }
